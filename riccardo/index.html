@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-title" content="Ti aspettiamo">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ti aspettiamo">
+<meta property="og:description" content="Il nostro sito di famiglia.">
+<meta property="og:image" content="https://marcod1987.github.io/riccardo/anteprima.jpg">
+<title>Ti aspettiamo</title>
+<link rel="icon" type="image/png" href="icona.png">
+<link rel="apple-touch-icon" href="icona.png">
+<link rel="stylesheet" href="stile/index.css">
+<style>.porta{min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:18px;padding:28px;text-align:center;font:500 19px/1.5 Figtree,system-ui,sans-serif}.porta img{width:92px;height:92px;border-radius:26px}.porta b{font-size:25px;letter-spacing:-.02em}.porta p{max-width:32ch;margin:0}.porta.attesa img{animation:batti 1.1s ease-in-out infinite}@keyframes batti{0%,60%,100%{transform:none}20%{transform:scale(1.12)}}@media(prefers-reduced-motion:reduce){.porta.attesa img{animation:none}}</style>
+</head>
+<body><div id="root"><div class="porta attesa"><img src="icona.png" alt=""><p>Un attimo, sta arrivando…</p></div></div>
+<noscript><div class="porta"><p>Per vedere il sito serve JavaScript attivo.</p></div></noscript>
+<script type="module">
+const casella = 'casa-riccardo', radice = document.getElementById('root')
+const ferma = (t, p) => { radice.innerHTML = '<div class="porta"><img src="icona.png" alt=""><b></b><p></p></div>'; radice.querySelector('b').textContent = t; radice.querySelector('p').textContent = p }
+const ricorda = v => { try { if (v === undefined) return localStorage.getItem(casella); localStorage.setItem(casella, v) } catch { return null } }
+const pulita = s => ((s || '').match(/[A-Za-z0-9_-]{43}/) || [''])[0]
+const dalLink = pulita((location.hash.match(/k=([^&]*)/) || [])[1]), k = dalLink || pulita(ricorda())
+const parti = async () => {
+  if (!k) return ferma('Serve il link completo', 'Riapri il link che ti hanno mandato mamma e papà, toccandolo per intero dal messaggio.')
+  if (!(window.crypto && crypto.subtle)) return ferma('Browser troppo vecchio', 'Apri il link con Safari o Chrome aggiornati.')
+  const chiave = await crypto.subtle.importKey('raw', Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/') + '='), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt'])
+  const prendi = async (n, o) => { let e; for (let i = 0; i < 3; i++) { try { const r = await fetch('d/' + n, o); if (!r.ok) throw new Error('rete ' + r.status); return await r.arrayBuffer() } catch (x) { e = x; await new Promise(t => setTimeout(t, 500 * (i + 1))) } } throw e }
+  const apri = async b => crypto.subtle.decrypt({ name: 'AES-GCM', iv: new Uint8Array(b, 0, 12) }, chiave, new Uint8Array(b, 12))
+  const chiuso = await prendi('m.bin', { cache: 'no-cache' }); let m
+  try { m = JSON.parse(new TextDecoder().decode(await apri(chiuso))) } catch { return ferma('Questo link non è più valido', 'Chiedi a mamma e papà quello nuovo.') }
+  if (dalLink) ricorda(k)
+  // la chiave resta nell'indirizzo: così funziona anche "Aggiungi a schermata Home"
+  if (!dalLink) history.replaceState(null, '', '#k=' + k)
+  const byte = async p => { const x = m[p]; if (!x) throw new Error('manca ' + p); return apri(await prendi(x.n)) }
+  const memo = new Map()
+  window.__casa = {
+    url: p => { if (!memo.has(p)) memo.set(p, byte(p).then(b => URL.createObjectURL(new Blob([b], { type: m[p].t }))).catch(e => { memo.delete(p); throw e })); return memo.get(p) },
+    json: async p => JSON.parse(new TextDecoder().decode(await byte(p))),
+    misure: p => m[p] && m[p].d,
+  }
+  document.title = 'In arrivo'
+  await import(await window.__casa.url('app.js'))
+}
+parti().catch(() => ferma('Non riesco a caricare il sito', 'Controlla la connessione e ricarica la pagina.'))
+</script></body>
+</html>
