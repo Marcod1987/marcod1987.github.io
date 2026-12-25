@@ -47,6 +47,8 @@ const parti = async () => {
   document.title = 'In arrivo'
   await import(await window.__casa.url('app.js'))
 }
+// se il link viene riaperto in una scheda già qui, si riparte
+addEventListener('hashchange', () => { const n = pulita((location.hash.match(/k=([^&]*)/) || [])[1]); if (n && (n !== k || !window.__casa)) location.reload() })
 parti().catch(() => ferma('Non riesco a caricare il sito', 'Controlla la connessione e ricarica la pagina.'))
 </script></body>
 </html>
