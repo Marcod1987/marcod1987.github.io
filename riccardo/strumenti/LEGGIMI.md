@@ -11,3 +11,6 @@ La chiave non va mai scritta in questo spazio, che è pubblico: né nei file, n�
 6. `git add riccardo && git commit -m "Aggiornamento" && git push`
 
 Il codice del sito è dentro `sorgente.tar.gz` (cifrato anche lui). Dopo una modifica al codice: `npx vite build`, poi `app.js` va in `/tmp/sito/` e il css in `riccardo/stile/`.
+
+## Nota sotto i grafici
+`notaCrescita` in data.json è facoltativa: è la frase mostrata sotto un grafico quando l'ultima misura è sopra la fascia. Va riletta a ogni nuova ecografia: aggiornala, oppure toglila se le misure sono tornate nella fascia.
